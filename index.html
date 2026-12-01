@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siruvani Avenue Plots</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, plan map as the centrepiece, tools in two-up cards beneath */
+:root{--bg:#f1f4ef;--sf:#ffffff;--ink:#16241d;--mut:#5a6b61;--ln:#d5ded6;--pri:#1d5b44;--on:#ffffff;
+--a:#2f9e5e;--b:#cf4a45;--h:#e0961c;--land:#e6ece3;--road:#5a605c;--road2:#a9afa9;--park:#8fc07a;--focus:#b3730a;
+--fd:"Bricolage Grotesque",system-ui,sans-serif;--fb:Hind,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1914;--sf:#17251d;--ink:#e6efe9;--mut:#95a99d;--ln:#2a3d32;--pri:#52c391;--on:#0f1914;--a:#3db36f;--b:#e05d58;--h:#e8a63a;--land:#16231c;--road:#3a423d;--road2:#566058;--park:#2f5a3a;--focus:#f0b84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1914;--sf:#17251d;--ink:#e6efe9;--mut:#95a99d;--ln:#2a3d32;--pri:#52c391;--on:#0f1914;--a:#3db36f;--b:#e05d58;--h:#e8a63a;--land:#16231c;--road:#3a423d;--road2:#566058;--park:#2f5a3a;--focus:#f0b84a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);padding-block:0 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+h1,h2,h3{font-family:var(--fd);margin:0;line-height:1.15;text-wrap:balance}
+button,select,input{font:inherit;color:var(--ink)}
+.sam{background:var(--h);color:#241a05;text-align:center;font-size:13px;padding:5px 10px;border-radius:0 0 8px 8px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;flex-wrap:wrap}
+.brand b{font:700 24px var(--fd);letter-spacing:-.01em}.brand span{display:block;color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--pri);color:var(--on);border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-weight:500}
+.btn.o{background:transparent;color:var(--ink);border:1px solid var(--ln)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.chip:focus-visible,.p:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.hero{padding:14px 0 6px}.hero h1{font-size:clamp(28px,6vw,44px)}.hero p{color:var(--mut);margin:8px 0 0;max-width:62ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+.stat{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;min-width:0}
+.stat b{display:block;font:700 28px var(--fd);font-variant-numeric:tabular-nums}.stat small{color:var(--mut)}
+.stat i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:baseline}
+.bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--ln);margin-bottom:14px}
+.bar span{display:block;height:100%}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:14px;min-width:0}
+.chip{border:1px solid var(--ln);background:transparent;border-radius:99px;padding:5px 12px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.tools label{margin:0}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
+.leg span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:16px;height:16px;border-radius:4px;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.sw.a{background:var(--a)}.sw.b{background:var(--b)}
+.sw.h{background:repeating-linear-gradient(45deg,var(--h) 0 3px,#8a5a0c 3px 5px)}
+.mapw{overflow:auto;max-height:78vh;margin-top:10px;border:1px solid var(--ln);border-radius:10px;background:var(--land)}
+#map{display:block;width:100%;min-width:640px;height:auto}
+.p{cursor:pointer;stroke:var(--ink);stroke-opacity:.35;stroke-width:.6}
+.p:hover{stroke-opacity:1;stroke-width:1.6}
+.p.a{fill:var(--a)}.p.b{fill:var(--b)}.p.h{fill:url(#hatch)}.p.dim{opacity:.16}
+.hl{fill:none;stroke:var(--ink);stroke-width:2.6;pointer-events:none}
+#map text{font-family:var(--fb);font-weight:600;fill:#fff;stroke:rgba(0,0,0,.5);stroke-width:.5;paint-order:stroke;pointer-events:none}
+#map text.rl{fill:#e9ede9;stroke:none;font-weight:500;letter-spacing:.04em}
+#map text.pk{fill:#1c3a22;stroke:none;font-family:var(--fd);font-weight:700}
+.note{color:var(--mut);font-size:13px;margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+label{display:block;font-size:14px;color:var(--mut);margin-top:8px}
+input,select{width:100%;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--bg)}
+.tools input,.tools select{width:auto}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.dlg.on{display:flex}
+.sheet{background:var(--sf);color:var(--ink);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.dlg{align-items:center}.sheet{border-radius:16px}}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;color:#fff;font-size:13px}
+.badge.a{background:var(--a)}.badge.b{background:var(--b)}.badge.h{background:var(--h);color:#241a05}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 6px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}
+td input,td select{padding:4px 6px;min-width:80px}
+.tw{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:40;display:none;max-width:90vw;font-size:14px}
+</style>
+</head><body>
+
+<div class="wrap">
+<div class="sam">Prototype. Layout redrawn from the Siruvani Avenue plan (approximate). Prices and contacts are placeholders.</div>
+<header>
+ <div class="brand"><b>Siruvani Avenue</b><span>Karumathampatti · 1 km from Avinashi Road</span></div>
+ <div class="row"><button class="btn o" id="lang" type="button">தமிழ்</button><button class="btn o" id="admBtn" type="button" data-t="admin">Admin login</button></div>
+</header>
+<section class="hero">
+ <h1 data-t="tag">Pick your plot. See what is open today.</h1>
+ <p data-t="sub">All 272 sites of the layout on one map. Green is open, red is booked as a plot, and striped amber is booked with an RTM (ready to move) house.</p>
+</section>
+<div class="stats" id="stats"></div>
+<div class="bar" id="bar" role="img" aria-label="Share of plots by status"></div>
+
+<div class="card">
+ <div class="row" id="filters"></div>
+ <div class="tools">
+  <label for="fsize" style="margin:0">Size</label>
+  <select id="fsize"><option value="0">Any size</option><option value="1">Under 1,000 sq.ft</option><option value="2">1,000 – 1,599 sq.ft</option><option value="3">1,600 – 1,999 sq.ft</option><option value="4">2,000 sq.ft and above</option></select>
+  <label for="gp" style="margin:0">Plot no.</label>
+  <input id="gp" type="number" min="1" max="272" inputmode="numeric" style="width:90px" placeholder="1–272">
+  <button class="btn" id="gb" type="button">Find</button>
+  <span class="row" style="margin-left:auto"><button class="btn o" id="zo" type="button" aria-label="Zoom out">−</button><button class="btn o" id="zi" type="button" aria-label="Zoom in">+</button></span>
+ </div>
+ <div class="leg"><span><i class="sw a"></i>Available</span><span><i class="sw b"></i>Booked plot</span><span><i class="sw h"></i>Booked with RTM house</span></div>
+ <div class="mapw" id="mapw"><svg id="map" viewBox="0 10 820 840" role="group" aria-label="Siruvani Avenue plot layout map"></svg></div>
+ <p class="note">Tap a plot for its size and enquiry form. Use + to zoom in on the small plots. A shared link like …#plot-12 opens that plot.</p>
+</div>
+
+<div class="grid2">
+ <div class="card"><h3>Price and EMI calculator</h3>
+  <label for="ep">Plot</label><select id="ep"></select>
+  <label for="ed">Down payment (%)</label><input id="ed" type="number" value="30" min="0" max="90">
+  <label for="er">Loan interest (% a year)</label><input id="er" type="number" value="9.5" step="0.1">
+  <label for="ey">Years</label><input id="ey" type="number" value="10" min="1" max="30">
+  <p id="eout" style="font-weight:600;margin:10px 0 0"></p>
+  <p class="note">Sample rate of ₹3,50,000 per cent. Replace with the real price list.</p></div>
+ <div class="card"><h3>Book a site visit</h3>
+  <label for="vn">Your name</label><input id="vn">
+  <label for="vp">Phone</label><input id="vp" inputmode="tel">
+  <label for="vd">Date and time</label><input id="vd" type="datetime-local">
+  <p><button class="btn" id="vgo" type="button">Book visit</button></p></div>
+</div>
+<div class="grid2">
+ <div class="card"><h3>Location</h3>
+  <p style="margin:6px 0 0">Siruvani Avenue, Karumathampatti. Just 1 km from Avinashi Road. The 33 ft existing road at the top of the layout leads to Elachipalayam Road and Segundanthai Road.</p>
+  <p class="note">Add a Google Maps link and nearby landmarks here.</p></div>
+ <div class="card"><h3>Documents and contact</h3>
+  <p style="margin:6px 0 0">Approval copy · Patta · EC · Brochure (PDF)</p>
+  <p class="row"><button class="btn o" type="button" data-toast="Sample: brochure download">Download brochure</button>
+  <button class="btn o" type="button" data-toast="Sample: opens a WhatsApp chat">WhatsApp</button></p>
+  <p class="note">Sales contact numbers go here.</p></div>
+</div>
+</div>
+
+<div class="dlg" id="pd"><div class="sheet" role="dialog" aria-modal="true" aria-label="Plot details"><div id="pb"></div></div></div>
+<div class="dlg" id="ad"><div class="sheet" style="max-width:920px;max-height:96vh" role="dialog" aria-modal="true" aria-label="Admin"><div id="ab"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+/*DATA*/
+var N=272;
+var AREA="1:1476,2:1858,3:2521,4:1672.5,5:1612.5,6:1552.5,7:1492.5,8:1492.5,9:1567.5,10:1661.25,11:1758.75,12:1910.5,13:1383.75,14-20:1350,21:1383.75,22:1945,23:1562.5,24:1350,25:1350,26:1125,27:1129.25,28:1227,29-31:1515,32:1512.5,33:1500,34:1512.5,35:1500,36-43:1515,44:1224.5,45:970,46-53:1200,54:1487.5,55:1487.5,56-58:1200,59:1351.5,60:1749.5,61:2007.5,62:1343.75,63:1343.75,64:1772,65:2135,66:1215,67:1215,68:1375.25,69:1365,70:1352.5,71-73:1500,74:1845.25,75:2556.5,76-79:1250,80:1755,81:1515,82:1755,83-87:1250,88:2088.75,89:2255,90-95:1250,96:1755,97:1515,98:1755,99-105:1250,106:2501.25,107:2201.25,108-115:1650,116:2774.5,117:2288.5,118:2225.5,119:1929.5,120:1633.5,121:1337.5,122:1041.75,123:2129.5,124:2437.75,125-129:1300,130:1961.75,131:1646.5,132-138:1515,139:2007.5,140:1587.5,141-147:1200,148:1726.5,149:1213.25,150-157:1365,158:1807.5,159:1807.5,160-167:1365,168:2259.75,169:2194,170:1796.25,171:1668,172:788.25,173:773,174:756,175:743,176:643,177-182:675,183:1337.5,184:1350,185:1337.5,186-190:675,191:1032.25,192:637.5,193-197:675,198:1438.75,199:1440,200:1427.5,201:1537.5,202:1537.5,203:1184.5,204:2613.75,205-210:1500,211:2012.5,212:1737.5,213:1500,214:1835.75,215:1497.5,216:1500,217:1500,218:1737.5,219:2012.5,220-231:750,232:1781.25,233:803.75,234:631,235:579,236-245:750,246:1762.5,247:1737.5,248:1500,249:1250,250:1284.5,251:1002.5,252:1250,253:1737.5,254:1762.5,255-263:750,264:902.5,265:1710,266-269:709.5,270-271:1707.5,272:2005.25";
+var SQ={};AREA.split(",").forEach(function(t){var a=t.split(":"),r=a[0].split("-"),f=+r[0],e=+(r[1]||r[0]);for(var i=f;i<=e;i++)SQ[i]=+a[1]});
+var HOUSE=[3,22,40,45,62,63,69,83,84,85,86,87,100,101,102,103,104,105,227,228,229,150,151,152,153,154,155,156,188,189];
+var BOOKED=[1,2,23,24,4,5,6,7,8,9,10,11,12,13,14,18,19,20,21,29,30,31,32,33,55,34,35,36,37,38,39,41,42,43,44,60,61,64,68,70,71,72,74,80,81,82,96,97,98,99,107,133,134,135,136,137,138,139,157,158,159,160,183,184,185,198,199,200,201,202,212,217,218,247,248,253,271];
+/* block: [type c=column r=row, x, y, w, h, plot ids in order, optional tilt degrees] */
+var LY=[
+["r",214,68,52,38,[1,2]],["r",158,110,108,32,[27,26,25,24,23]],
+["r",292,68,235,38,[3,4,5,6,7,8,9,10,11,12]],["r",292,108,235,36,[22,21,20,19,18,17,16,15,14,13]],
+["r",140,166,125,32,[28,29,30,31,32,33]],["r",140,200,125,30,[59,58,57,56,55]],
+["c",292,166,36,64,[34,35,54]],["r",330,166,197,34,[36,37,38,39,40,41,42,43,44]],["r",330,200,197,30,[53,52,51,50,49,48,47,46,45]],
+["c",128,258,40,92,[60,61,62,63,64]],["r",172,257,90,28,[68,69,70]],["c",172,287,38,66,[67,66,65]],["c",224,287,38,66,[71,72,73,74]],
+["r",292,257,80,28,[80,81,82]],["c",292,287,38,142,[79,78,77,76,75]],["c",334,287,38,142,[83,84,85,86,87,88]],
+["r",388,257,82,28,[96,97,98]],["c",388,287,38,150,[95,94,93,92,91,90,89]],["c",430,287,40,150,[99,100,101,102,103,104,105,106]],
+["c",487,257,40,230,[107,108,109,110,111,112,113,114,115,116]],
+["r",70,430,190,30,[117,118,119,120,121,122,123],9],["r",70,463,190,32,[130,129,128,127,126,125,124],2],
+["r",50,537,205,34,[131,132,133,134,135,136,137,138,139]],["r",50,573,205,32,[148,147,146,145,144,143,142,141,140]],
+["r",35,623,225,34,[149,150,151,152,153,154,155,156,157,158]],["r",35,659,225,34,[168,167,166,165,164,163,162,161,160,159]],
+["r",292,498,70,32,[204]],["c",292,533,34,145,[205,206,207,208,209,210,211]],["c",328,533,34,165,[232,231,230,229,228,227,226,225,224,223,222,221,220,219]],
+["c",378,525,34,170,[233,234,235,236,237,238,239,240,241,242,243,244,245,246]],["c",418,525,34,170,[264,263,262,261,260,259,258,257,256,255,254]],
+["c",470,585,32,115,[265,266,267,268,269,270]],
+["c",38,716,60,114,[169,170,171,172,173,174,175]],
+["r",102,716,66,28,[183,184,185]],["c",102,746,32,84,[182,181,180,179,178,177,176]],["c",136,746,32,84,[186,187,188,189,190]],
+["r",180,716,70,28,[198,199,200]],["c",180,746,34,58,[197,196,195,194,193]],["c",216,746,34,58,[201,202,203]],["r",180,806,70,24,[192,191]],
+["r",285,716,80,26,[212,217,218]],["c",285,744,36,58,[213,214]],["c",329,744,36,58,[216,215]],
+["r",378,716,78,26,[247,248,253]],["c",378,744,36,58,[249,250]],["c",420,744,36,58,[252,251]],
+["c",468,716,36,114,[271,272]]
+];
+/*END*/
+var RATE=350000,AG=["Direct","Ravi","Meena","Karthik"];
+var ST={a:"Available",b:"Booked (plot)",h:"Booked with RTM house"};
+var TAM={"Available":"கிடைக்கிறது","Booked plot":"முன்பதிவு (மனை)","RTM house":"RTM வீடு","All":"அனைத்தும்","Total plots":"மொத்த மனைகள்",
+ tag:"உங்கள் மனையைத் தேர்ந்தெடுங்கள். இன்று எவை உள்ளன என்று பாருங்கள்.",
+ sub:"இந்த லேஅவுட்டின் 272 மனைகளும் ஒரே வரைபடத்தில். பச்சை: கிடைக்கிறது, சிவப்பு: முன்பதிவு, மஞ்சள் கோடு: RTM வீடு முன்பதிவு.",admin:"நிர்வாகி உள்நுழைவு"};
+var KEY="sa_p1",ta=false,filt="all",sel=null,Z=1,role=null,leads=[],visits=[],P;
+function seed(){var a=[];for(var i=1;i<=N;i++){a.push({id:i,sq:SQ[i],st:HOUSE.indexOf(i)>-1?"h":BOOKED.indexOf(i)>-1?"b":"a",buyer:"",phone:"",adv:0,agent:""})}return a}
+try{var sv=localStorage.getItem(KEY);P=sv?JSON.parse(sv):seed();if(!P||P.length!=N)P=seed()}catch(e){P=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function L(k){return ta&&TAM[k]?TAM[k]:k}
+function cents(s){return (Math.floor(s/435.6*100)/100).toFixed(2)}
+function price(p){return Math.round(p.sq/435.6*RATE/1000)*1000}
+function inr(n){return "₹"+n.toLocaleString("en-IN")}
+function get(id){return P[id-1]}
+function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},2800)}
+function sizeOk(p){var v=$("fsize").value;return v=="0"||(v=="1"&&p.sq<1000)||(v=="2"&&p.sq>=1000&&p.sq<1600)||(v=="3"&&p.sq>=1600&&p.sq<2000)||(v=="4"&&p.sq>=2000)}
+function counts(){var c={a:0,b:0,h:0};P.forEach(function(p){c[p.st]++});return c}
+function stats(){var c=counts(),T=P.length;
+ $("stats").innerHTML=[["a","Available",c.a],["b","Booked plot",c.b],["h","RTM house",c.h]].map(function(x){return '<div class="stat"><small><i class="sw '+x[0]+'"></i>'+L(x[1])+'</small><b>'+x[2]+'</b></div>'}).join("")+'<div class="stat"><small>'+L("Total plots")+'</small><b>'+T+'</b></div>';
+ $("bar").innerHTML=["b","h","a"].map(function(k){return '<span style="width:'+(c[k]/T*100)+'%;background:var(--'+k+')"></span>'}).join("");
+ $("filters").innerHTML=[["all","All",T],["a","Available",c.a],["b","Booked plot",c.b],["h","RTM house",c.h]].map(function(x){return '<button class="chip" type="button" aria-pressed="'+(filt==x[0])+'" data-f="'+x[0]+'">'+L(x[1])+' ('+x[2]+')</button>'}).join("")}
+var ROADS=[[20,25,612,38],[264,63,28,640],[130,143,398,22],[108,232,420,23],[168,255,5,100],[375,255,10,185],[470,255,17,235],[38,515,225,22],[38,598,225,25],[35,695,470,21],[250,700,35,130],[362,497,16,200],[98,716,4,114],[172,716,8,114],[365,716,13,114],[456,716,12,114]];
+function rl(t,x,y,r,s){return '<text class="rl" x="'+x+'" y="'+y+'" text-anchor="middle" transform="rotate('+(r||0)+' '+x+' '+y+')" style="font-size:'+(s||8)+'px">'+t+'</text>'}
+function map(){
+ var by={},s='<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--h)"/><rect width="2.4" height="6" fill="rgba(60,35,0,.55)"/></pattern></defs>';
+ P.forEach(function(p){by[p.id]=p});
+ s+='<rect x="0" y="10" width="820" height="840" style="fill:var(--land)"/>';
+ s+='<g style="fill:var(--road)">'+ROADS.map(function(r){return '<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'"/>'}).join("")+'<polygon points="288,428 528,516 800,698 800,745 545,576 290,470"/></g>';
+ s+='<polygon points="90,350 250,410 250,434 92,376" style="fill:var(--road2)"/>';
+ s+='<polygon points="528,517 800,520 800,698" style="fill:var(--park)"/><polygon points="500,602 545,578 800,750 800,785 705,790 500,722" style="fill:var(--park)"/>';
+ s+='<rect x="160" y="78" width="52" height="28" fill="#9b2d6f"/><rect x="103" y="300" width="24" height="46" fill="#3a86c8"/>';
+ s+='<text x="186" y="96" text-anchor="middle" style="font-size:11px">EB</text><text x="115" y="327" text-anchor="middle" style="font-size:7px">OHT</text>';
+ s+=rl("33'0\" EXISTING ROAD",330,48,0,10)+rl("To Elachipalayam Road",75,48,0,8)+rl("To Segundanthai Road",560,48,0,8)+rl("40'0\" LAYOUT ROAD",278,200,-90,8)+rl("30'0\" LAYOUT ROAD",330,158,0)+rl("33'0\" LAYOUT ROAD",220,248,0)+rl("30'0\" LAYOUT ROAD",170,395,20)+rl("30'0\" LAYOUT ROAD",410,498,21)+rl("30'0\" LAYOUT ROAD",680,640,34)+rl("30'0\" LAYOUT ROAD",150,530,0)+rl("30'0\" LAYOUT ROAD",150,614,0)+rl("33'0\" LAYOUT ROAD",320,709,0)+rl("40'0\" LAYOUT ROAD",268,610,-90,8)+rl("23'6\" ROAD",371,610,-90,7);
+ s+='<text class="pk" x="700" y="590" text-anchor="middle" style="font-size:16px">PARK</text><text class="pk" x="600" y="705" text-anchor="middle" style="font-size:16px">PARK</text>';
+ s+='<g transform="translate(690 330)"><path d="M0-34L7 0 0 34-7 0Z" fill="#c9a24a"/><path d="M-34 0L0-7 34 0 0 7Z" fill="#c9a24a" opacity=".7"/><text x="0" y="-40" text-anchor="middle" style="font-size:13px;fill:var(--ink);stroke:none">N</text><text x="44" y="4" style="font-size:13px;fill:var(--ink);stroke:none">E</text><text x="-44" y="4" text-anchor="end" style="font-size:13px;fill:var(--ink);stroke:none">W</text><text x="0" y="54" text-anchor="middle" style="font-size:13px;fill:var(--ink);stroke:none">S</text></g>';
+ var g="",hl="";
+ LY.forEach(function(B){var t=B[0],x=B[1],y=B[2],w=B[3],h=B[4],ids=B[5],tf=B[6]?' transform="rotate('+B[6]+' '+(x+w/2)+' '+(y+h/2)+')"':"",tot=0,o=0,q="";
+  ids.forEach(function(i){tot+=SQ[i]});
+  ids.forEach(function(i){var f=SQ[i]/tot,px,py,pw,ph;
+   if(t=="c"){px=x;py=y+o*h;pw=w;ph=f*h}else{px=x+o*w;py=y;pw=f*w;ph=h}
+   o+=f;var p=by[i],dim=(filt!="all"&&p.st!=filt)||!sizeOk(p),m=Math.min(pw,ph),fs=Math.max(3.4,Math.min(10,m/2.7));
+   var X=(px+.4).toFixed(2),Y=(py+.4).toFixed(2),W=(pw-.8).toFixed(2),H=(ph-.8).toFixed(2);
+   q+='<rect class="p '+p.st+(dim?" dim":"")+'" x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'" tabindex="0" role="button" aria-label="Plot '+i+', '+ST[p.st]+'" data-id="'+i+'"/>';
+   if(m>=7)q+='<text x="'+(px+pw/2).toFixed(2)+'" y="'+(py+ph/2+fs/3).toFixed(2)+'" text-anchor="middle" style="font-size:'+fs.toFixed(1)+'px'+(dim?";opacity:.2":"")+'">'+i+'</text>';
+   if(sel==i)hl='<g'+tf+'><rect class="hl" x="'+X+'" y="'+Y+'" width="'+W+'" height="'+H+'"/></g>'});
+  g+='<g'+tf+'>'+q+'</g>'});
+ $("map").innerHTML=s+g+hl}
+function emiList(){var o=$("ep");if(o.options.length)return;o.innerHTML=P.map(function(p){return '<option value="'+p.id+'">Plot '+p.id+' · '+p.sq+' sq.ft'+(p.st!="a"?" (booked)":"")+'</option>'}).join("");var f=P.filter(function(p){return p.st=="a"})[0];if(f)o.value=f.id}
+function emi(){var p=get($("ep").value),pr=price(p),d=+$("ed").value/100,r=+$("er").value/1200,n=Math.max(1,+$("ey").value*12),Ln=pr*(1-d);
+ var m=r?Ln*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):Ln/n;$("eout").textContent="Price "+inr(pr)+" · Down "+inr(Math.round(pr*d))+" · EMI about "+inr(Math.round(m||0))+"/month"}
+function render(){stats();map();emiList();emi()}
+function setHash(h){try{history.replaceState(null,"",h)}catch(e){}}
+function open(id,focus){var p=get(id);if(!p)return;sel=id;setHash("#plot-"+id);map();
+ var txt=p.st=="b"?"This plot is booked.":p.st=="h"?"This plot is booked with an RTM house.":"";
+ $("pb").innerHTML='<div class="row" style="justify-content:space-between"><h2>Plot '+p.id+'</h2><span class="badge '+p.st+'">'+ST[p.st]+'</span></div>'+
+ '<table style="margin:10px 0"><tr><td>Area</td><td>'+p.sq+' sq.ft ('+cents(p.sq)+' cents)</td></tr><tr><td>Price (sample)</td><td>'+inr(price(p))+'</td></tr></table>'+
+ '<div class="row"><button class="btn o" id="sh" type="button">Copy share link</button><button class="btn o" id="cl" type="button">Close</button></div>'+
+ (txt?'<p class="note">'+txt+'</p>':'<h3 style="margin-top:14px">Enquire about Plot '+p.id+'</h3><label for="ln">Name</label><input id="ln"><label for="lp">Phone</label><input id="lp" inputmode="tel"><p><button class="btn" id="lg" type="button">Send enquiry</button></p>');
+ $("pd").classList.add("on");
+ $("cl").onclick=closeP;
+ $("sh").onclick=function(){var u=location.href.split("#")[0]+"#plot-"+id;try{navigator.clipboard.writeText(u).then(function(){toast("Link copied")},function(){toast(u)})}catch(e){toast(u)}};
+ if($("lg"))$("lg").onclick=function(){if(!$("ln").value||!$("lp").value)return toast("Enter name and phone");leads.push({plot:id,name:$("ln").value,phone:$("lp").value,agent:AG[leads.length%4],t:new Date().toLocaleString()});toast("Enquiry saved. In the live site the owner gets an alert.");closeP()};
+ if(focus){var el=document.querySelector('#map .p[data-id="'+id+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:"center",inline:"center"})}}
+function closeP(){$("pd").classList.remove("on");sel=null;setHash(location.pathname+location.search);map()}
+function zoom(d){Z=Math.max(1,Math.min(5,Z+d));$("map").style.width=(Z*100)+"%"}
+/* events */
+$("map").onclick=function(e){var id=e.target.getAttribute("data-id");if(id)open(+id)};
+$("map").onkeydown=function(e){if(e.key=="Enter"||e.key==" "){var id=e.target.getAttribute("data-id");if(id){e.preventDefault();open(+id)}}};
+$("filters").onclick=function(e){var f=e.target.getAttribute("data-f");if(f){filt=f;stats();map()}};
+$("fsize").onchange=map;
+["ep","ed","er","ey"].forEach(function(i){$(i).oninput=emi});
+$("zi").onclick=function(){zoom(1)};$("zo").onclick=function(){zoom(-1)};
+function find(){var n=+$("gp").value;if(!n||n<1||n>N)return toast("Enter a plot number from 1 to "+N);if(Z<2)zoom(2-Z);open(n,true)}
+$("gb").onclick=find;$("gp").onkeydown=function(e){if(e.key=="Enter")find()};
+document.querySelectorAll("[data-toast]").forEach(function(b){b.onclick=function(){toast(b.getAttribute("data-toast"))}});
+$("vgo").onclick=function(){if(!$("vn").value||!$("vp").value||!$("vd").value)return toast("Fill name, phone and date");visits.push({n:$("vn").value,p:$("vp").value,d:$("vd").value});toast("Visit saved. It shows in the admin panel.");$("vn").value=$("vp").value=$("vd").value=""};
+var EN={tag:document.querySelector("[data-t=tag]").textContent,sub:document.querySelector("[data-t=sub]").textContent,admin:"Admin login"};
+$("lang").onclick=function(){ta=!ta;this.textContent=ta?"English":"தமிழ்";document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=(ta?TAM:EN)[e.getAttribute("data-t")]});stats()};
+$("pd").onclick=function(e){if(e.target==this)closeP()};
+document.addEventListener("keydown",function(e){if(e.key=="Escape"){closeP();$("ad").classList.remove("on")}});
+/* admin */
+$("admBtn").onclick=function(){$("ad").classList.add("on");role?adm():login()};
+$("ad").onclick=function(e){if(e.target==this)this.classList.remove("on")};
+function login(){$("ab").innerHTML='<h2>Admin login</h2><p class="note">Demo accounts: owner / siruvani123 (full access), sales / sales123 (status changes only). The live site needs real accounts on a server.</p><label for="u">Username</label><input id="u" autocomplete="off"><label for="pw">Password</label><input id="pw" type="password"><p class="row"><button class="btn" id="go" type="button">Log in</button><button class="btn o" id="x" type="button">Close</button></p>';
+ $("x").onclick=function(){$("ad").classList.remove("on")};
+ $("go").onclick=function(){var u=$("u").value,w=$("pw").value;if(u=="owner"&&w=="siruvani123")role="owner";else if(u=="sales"&&w=="sales123")role="sales";else return toast("Wrong username or password");adm()}}
+var AF="";
+function rows(){return P.filter(function(p){return !AF||String(p.id).indexOf(AF)==0}).map(function(p){var i=p.id;
+ return '<tr><td>'+i+'</td><td>'+p.sq+'</td><td><select id="st-'+i+'" data-k="st" data-i="'+i+'">'+Object.keys(ST).map(function(k){return '<option value="'+k+'"'+(k==p.st?" selected":"")+'>'+ST[k]+'</option>'}).join("")+'</select></td>'+
+ '<td><input id="by-'+i+'" data-k="buyer" data-i="'+i+'" value="'+esc(p.buyer)+'"></td><td><input id="ph-'+i+'" data-k="phone" data-i="'+i+'" value="'+esc(p.phone)+'"></td><td><input id="ad-'+i+'" type="number" data-k="adv" data-i="'+i+'" value="'+(+p.adv||0)+'"></td>'+
+ '<td><select id="ag-'+i+'" data-k="agent" data-i="'+i+'"><option value=""></option>'+AG.map(function(a){return '<option'+(a==p.agent?" selected":"")+'>'+a+'</option>'}).join("")+'</select></td></tr>'}).join("")}
+function adm(){var c=counts(),adv=0;P.forEach(function(p){adv+=+p.adv||0});var own=role=="owner";
+ var h='<div class="row" style="justify-content:space-between"><h2>Admin · '+role+'</h2><span class="row"><button class="btn o" id="lo" type="button">Log out</button><button class="btn o" id="x" type="button">Close</button></span></div>';
+ h+='<div class="stats"><div class="stat"><small>Available</small><b>'+c.a+'</b></div><div class="stat"><small>Booked plot</small><b>'+c.b+'</b></div><div class="stat"><small>RTM house</small><b>'+c.h+'</b></div><div class="stat"><small>Advance collected</small><b style="font-size:19px">'+inr(adv)+'</b></div></div>';
+ h+='<label for="af">Find plot (starts with)</label><input id="af" inputmode="numeric" value="'+esc(AF)+'" style="max-width:160px"><div class="tw" style="margin-top:8px;max-height:46vh;overflow:auto"><table><thead><tr><th>Plot</th><th>Sq.ft</th><th>Status</th><th>Buyer</th><th>Phone</th><th>Advance ₹</th><th>Agent</th></tr></thead><tbody id="atb">'+rows()+'</tbody></table></div>';
+ if(own){h+='<h3 style="margin-top:16px">Enquiries ('+leads.length+')</h3><div class="tw"><table><tr><th>Plot</th><th>Name</th><th>Phone</th><th>Assigned</th></tr>'+(leads.map(function(l){return '<tr><td>'+l.plot+'</td><td>'+esc(l.name)+'</td><td>'+esc(l.phone)+'</td><td>'+l.agent+'</td></tr>'}).join("")||'<tr><td colspan="4">None yet. Send one from a plot on the public page.</td></tr>')+'</table></div>';
+  h+='<h3 style="margin-top:16px">Site visits ('+visits.length+')</h3><div class="tw"><table>'+(visits.map(function(v){return '<tr><td>'+esc(v.n)+'</td><td>'+esc(v.p)+'</td><td>'+esc(v.d)+'</td></tr>'}).join("")||'<tr><td>None booked yet.</td></tr>')+'</table></div>';
+  h+='<p class="row" style="margin-top:14px"><button class="btn" id="csv" type="button">Copy CSV</button><button class="btn o" id="rs" type="button">Reset to plan data</button></p>'}
+ $("ab").innerHTML=h;
+ $("x").onclick=function(){$("ad").classList.remove("on")};$("lo").onclick=function(){role=null;login()};
+ $("af").oninput=function(){AF=this.value.trim();$("atb").innerHTML=rows()};
+ $("ab").onchange=function(e){var k=e.target.getAttribute("data-k");if(!k)return;var p=get(e.target.getAttribute("data-i"));p[k]=k=="adv"?+e.target.value:e.target.value;
+  if(k=="st"&&p.st=="a"){p.buyer="";p.phone="";p.adv=0;p.agent=""}
+  save();render();if(k=="st"){var keep=$("af").value;adm();toast("Plot "+p.id+" is now "+ST[p.st]+". The public map is updated.")}};
+ if(own){$("csv").onclick=function(){var t="Plot,SqFt,Cents,Status,Buyer,Phone,Advance,Agent\n"+P.map(function(p){return [p.id,p.sq,cents(p.sq),ST[p.st],p.buyer,p.phone,p.adv,p.agent].map(function(v){return '"'+String(v).replace(/"/g,'""')+'"'}).join(",")}).join("\n");
+   try{navigator.clipboard.writeText(t).then(function(){toast("CSV copied. Paste it into a spreadsheet.")},function(){toast("Copy was blocked here")})}catch(e){toast("Copy was blocked here")}};
+  $("rs").onclick=function(){P=seed();save();render();adm();toast("Reset to the plan data")}}}
+if(window.innerWidth<700)zoom(1);
+render();
+var m=location.hash.match(/^#plot-(\d+)$/);if(m)open(+m[1],true);
+})();
+</script>
+
+</body></html>
